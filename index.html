@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar production</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1620;--panel:#142231;--line:#243649;--text:#eef1ea;--dim:#8ea0b2;--sun:#f4b73f;--ok:#6fd3a0;--bad:#ef6f5e}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:"Bricolage Grotesque",system-ui,sans-serif;display:flex;flex-direction:column;padding:2.2vmin 3vmin;cursor:none;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:baseline}
+h1{font-size:clamp(20px,3.4vmin,44px);font-weight:600}
+#clock{font-size:clamp(18px,3vmin,40px);color:var(--dim)}
+#banner{display:none;margin-top:1.4vmin;padding:1.2vmin 2vmin;border:2px solid var(--bad);border-radius:10px;color:var(--bad);font-size:clamp(15px,2.4vmin,32px)}
+main{flex:1;display:grid;grid-template-columns:1.25fr 1fr;gap:4vmin;align-items:center;min-height:0}
+.gauge{text-align:center}
+svg{width:100%;max-height:58vh}
+.arc{fill:none;stroke-width:22;stroke-linecap:round}
+#fg{stroke:var(--sun);transition:stroke-dasharray 1.2s ease}
+.gauge .big{font-size:clamp(64px,19vmin,260px);font-weight:800;line-height:.9;margin-top:-17vmin;font-variant-numeric:tabular-nums}
+.gauge .unit{font-size:clamp(20px,4vmin,54px);color:var(--dim);margin-top:1vmin}
+.stats{display:grid;gap:1.6vmin}
+.row{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding:1.2vmin 0}
+.row span:first-child{color:var(--dim);font-size:clamp(16px,2.6vmin,34px)}
+.row b{font-size:clamp(26px,5.4vmin,72px);font-weight:600;font-variant-numeric:tabular-nums}
+.row small{font-size:.5em;color:var(--dim);font-weight:400;margin-left:.3em}
+footer{display:flex;flex-wrap:wrap;gap:1vmin 4vmin;color:var(--dim);font-size:clamp(14px,2.3vmin,30px);align-items:center}
+.dot{display:inline-block;width:1.4vmin;height:1.4vmin;border-radius:50%;background:var(--dim);margin-right:.8vmin}
+.on .dot{background:var(--ok)} .off .dot{background:var(--bad)}
+.off #fg{stroke:var(--line)} .off .big{color:var(--dim)}
+@media (max-width:800px){main{grid-template-columns:1fr}body{overflow:auto}}
+</style>
+</head>
+<body>
+<header><h1 id="title"></h1><div id="clock"></div></header>
+<div id="banner"></div>
+<main id="app">
+  <section class="gauge">
+    <svg viewBox="0 0 340 190" role="img" aria-label="Power output">
+      <path class="arc" d="M 20 170 A 150 150 0 0 1 320 170" stroke="#243649" pathLength="100"/>
+      <path class="arc" id="fg" d="M 20 170 A 150 150 0 0 1 320 170" pathLength="100" stroke-dasharray="0 100"/>
+    </svg>
+    <div class="big" id="power">–</div>
+    <div class="unit" id="powerLabel"></div>
+  </section>
+  <section class="stats" id="stats"></section>
+</main>
+<footer id="foot"></footer>
+<script>
+// ---- Settings: edit these ----
+const CONFIG = {
+  title: "Solar production",
+  lang: "en",              // "en" or "it"
+  timeZone: "Europe/Rome",
+  ratedPowerW: 800,        // full scale of the gauge
+  refreshSeconds: 60,      // how often the page re-reads data.json
+  staleMinutes: 30         // data older than this is shown as offline
+};
+// ------------------------------
+const T = {
+  en:{power:"Power now",today:"Today",total:"Total",p1:"Panel 1",p2:"Panel 2",grid:"Grid",temp:"Temperature",
+      updated:"Last update",offline:"Offline. No data since",ago:"ago",feed:"Data feed paused since",nodata:"No data available",
+      days:"days",hours:"h",min:"min",
+      status:{100:"Waiting",101:"Checking",102:"Producing",103:"Fault",104:"Permanent fault",105:"Updating",109:"Idle",110:"Standby"}},
+  it:{power:"Potenza ora",today:"Oggi",total:"Totale",p1:"Pannello 1",p2:"Pannello 2",grid:"Rete",temp:"Temperatura",
+      updated:"Ultimo aggiornamento",offline:"Offline. Nessun dato dal",ago:"fa",feed:"Aggiornamento dati sospeso dal",nodata:"Dati non disponibili",
+      days:"giorni",hours:"h",min:"min",
+      status:{100:"In attesa",101:"Controllo",102:"In produzione",103:"Guasto",104:"Guasto permanente",105:"Aggiornamento",109:"Inattivo",110:"Standby"}}
+}[CONFIG.lang];
+const $ = id => document.getElementById(id);
+const fmt = (v, d=0) => v == null ? "–" : Number(v).toLocaleString(CONFIG.lang, {minimumFractionDigits:d, maximumFractionDigits:d});
+const when = d => new Intl.DateTimeFormat(CONFIG.lang, {timeZone:CONFIG.timeZone, day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}).format(d);
+function age(ms){const m=Math.round(ms/60000); if(m<60) return m+" "+T.min; const h=Math.floor(m/60); if(h<48) return h+" "+T.hours+" "+(m%60)+" "+T.min; return Math.floor(h/24)+" "+T.days;}
+let state = null;
+document.title = CONFIG.title; $("title").textContent = CONFIG.title; document.documentElement.lang = CONFIG.lang;
+
+function tick(){
+  $("clock").textContent = new Intl.DateTimeFormat(CONFIG.lang,{timeZone:CONFIG.timeZone,weekday:"long",hour:"2-digit",minute:"2-digit"}).format(new Date());
+  render();
+}
+function render(){
+  const app = $("app"), banner = $("banner");
+  const r = state && state.result;
+  if(!r){ app.className="off"; banner.style.display="block"; banner.textContent=T.nodata; return; }
+  const t = Date.parse(r.utcDateTime) || Date.parse((r.uploadTime||"").replace(" ","T")+"Z");
+  const old = Date.now() - t;
+  const online = old < CONFIG.staleMinutes*60000;
+  const feedOld = state.fetchedAt && Date.now() - Date.parse(state.fetchedAt) > 90*60000;
+  app.className = online ? "on" : "off";
+  document.body.className = app.className;
+  banner.style.display = (!online || feedOld) ? "block" : "none";
+  banner.textContent = !online ? `${T.offline} ${when(new Date(t))} (${age(old)} ${T.ago})` : `${T.feed} ${when(new Date(state.fetchedAt))}`;
+  const p = online ? (r.acpower ?? 0) : 0;
+  $("power").textContent = online ? fmt(p) : "0";
+  $("powerLabel").textContent = "W  ·  " + T.power;
+  $("fg").setAttribute("stroke-dasharray", Math.min(100, p/CONFIG.ratedPowerW*100) + " 100");
+  const row = (l,v,u,d) => `<div class="row"><span>${l}</span><b>${v}<small>${u}</small></b></div>`;
+  $("stats").innerHTML =
+    row(T.today, fmt(r.yieldtoday,1), "kWh") +
+    row(T.total, fmt(r.yieldtotal,1), "kWh") +
+    row(T.p1, online ? fmt(r.powerdc1) : "0", "W") +
+    row(T.p2, online ? fmt(r.powerdc2) : "0", "W");
+  const st = T.status[r.inverterStatus] || "";
+  $("foot").innerHTML =
+    `<span class="${online?"on":"off"}"><span class="dot"></span>${online ? st : "Offline"}</span>` +
+    `<span>${T.grid} ${fmt(r.vac1,0)} V, ${fmt(r.fac1,1)} Hz</span>` +
+    `<span>${T.temp} ${fmt(r.temperature,0)} °C</span>` +
+    `<span>${T.updated} ${when(new Date(t))}</span>`;
+}
+async function load(){
+  try{
+    const res = await fetch("data.json?"+Date.now(), {cache:"no-store"});
+    if(!res.ok) throw new Error(res.status);
+    state = await res.json();
+  }catch(e){ /* keep the last good data on screen */ }
+  render();
+}
+load(); tick();
+setInterval(load, CONFIG.refreshSeconds*1000);
+setInterval(tick, 30000);
+</script>
+</body>
+</html>
