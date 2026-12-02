@@ -1,0 +1,45 @@
+name: Update data and deploy monitor
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # every 10 minutes (GitHub may delay it a few minutes)
+  workflow_dispatch:          # manual "Run workflow" button
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch SolaX data
+        env:
+          SOLAX_TOKEN: ${{ secrets.SOLAX_TOKEN }}
+          SOLAX_SN: ${{ secrets.SOLAX_SN }}
+        run: |
+          mkdir site
+          cp index.html site/
+          NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          curl -sS --max-time 30 "https://www.solaxcloud.com/proxyApp/proxy/api/getRealtimeInfo.do?tokenId=${SOLAX_TOKEN}&sn=${SOLAX_SN}" -o raw.json || echo '{}' > raw.json
+          jq --arg t "$NOW" '{fetchedAt:$t, success:(.success // false), result:(.result | if type=="object" then del(.sn,.inverterSn) else null end)}' raw.json > site/data.json \
+            || echo "{\"fetchedAt\":\"$NOW\",\"success\":false,\"result\":null}" > site/data.json
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
