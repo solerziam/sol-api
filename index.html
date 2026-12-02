@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,47 +7,68 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0d1620;--panel:#142231;--line:#243649;--text:#eef1ea;--dim:#8ea0b2;--sun:#f4b73f;--ok:#6fd3a0;--bad:#ef6f5e}
+:root{--bg:#eef2f7;--card:#fff;--line:#e3e9f1;--text:#1d2733;--dim:#7d8b9b;--sun:#f5a623;--blue:#3b8fe8;--ok:#2fb67c;--bad:#e5543f}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-body{background:var(--bg);color:var(--text);font-family:"Bricolage Grotesque",system-ui,sans-serif;display:flex;flex-direction:column;padding:2.2vmin 3vmin;cursor:none;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:"Bricolage Grotesque",system-ui,sans-serif;display:flex;flex-direction:column;gap:2.4vmin;padding:2.4vmin 3vmin;cursor:none;overflow:hidden}
 header{display:flex;justify-content:space-between;align-items:baseline}
 h1{font-size:clamp(20px,3.4vmin,44px);font-weight:600}
-#clock{font-size:clamp(18px,3vmin,40px);color:var(--dim)}
-#banner{display:none;margin-top:1.4vmin;padding:1.2vmin 2vmin;border:2px solid var(--bad);border-radius:10px;color:var(--bad);font-size:clamp(15px,2.4vmin,32px)}
-main{flex:1;display:grid;grid-template-columns:1.25fr 1fr;gap:4vmin;align-items:center;min-height:0}
-.gauge{text-align:center}
-svg{width:100%;max-height:58vh}
-.arc{fill:none;stroke-width:22;stroke-linecap:round}
-#fg{stroke:var(--sun);transition:stroke-dasharray 1.2s ease}
-.gauge .big{font-size:clamp(64px,19vmin,260px);font-weight:800;line-height:.9;margin-top:-17vmin;font-variant-numeric:tabular-nums}
-.gauge .unit{font-size:clamp(20px,4vmin,54px);color:var(--dim);margin-top:1vmin}
-.stats{display:grid;gap:1.6vmin}
-.row{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding:1.2vmin 0}
-.row span:first-child{color:var(--dim);font-size:clamp(16px,2.6vmin,34px)}
-.row b{font-size:clamp(26px,5.4vmin,72px);font-weight:600;font-variant-numeric:tabular-nums}
-.row small{font-size:.5em;color:var(--dim);font-weight:400;margin-left:.3em}
-footer{display:flex;flex-wrap:wrap;gap:1vmin 4vmin;color:var(--dim);font-size:clamp(14px,2.3vmin,30px);align-items:center}
+#clock{font-size:clamp(16px,2.6vmin,36px);color:var(--dim)}
+#banner{display:none;padding:1.2vmin 2vmin;border:2px solid var(--bad);background:#fff3f1;border-radius:12px;color:var(--bad);font-size:clamp(15px,2.4vmin,32px)}
+.card{background:var(--card);border-radius:18px;box-shadow:0 2px 14px rgba(40,60,90,.08)}
+.flow{flex:1;display:flex;align-items:center;gap:1.4vmin;min-height:0}
+.mppt{padding:2vmin 2.2vmin;flex:0 0 auto}
+.mppt h2,.ac h2{font-size:clamp(15px,2.4vmin,32px);font-weight:600;margin-bottom:1.2vmin}
+.line{display:grid;grid-template-columns:auto auto auto;gap:0 2.2vmin;padding:.9vmin 1.2vmin;border-radius:8px;background:#f6f8fb;margin-top:.8vmin;font-size:clamp(14px,2.2vmin,30px);font-variant-numeric:tabular-nums}
+.line span:first-child{color:var(--dim)} .line span{text-align:right}
+.tile{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2.2vmin 2.6vmin;min-width:16vmin;text-align:center}
+.tile svg{width:clamp(34px,7vmin,90px);height:auto;stroke:#4a5a6c;fill:none;stroke-width:1.6;margin-bottom:1vmin}
+.tile b{font-size:clamp(32px,8vmin,110px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.tile small{color:var(--dim);font-size:clamp(14px,2.4vmin,32px)}
+.tile .txt{font-size:clamp(20px,4vmin,54px);font-weight:600}
+.mid{position:relative}
+.ac{position:absolute;left:50%;bottom:calc(100% + 2vmin);transform:translateX(-50%);padding:1.6vmin 2vmin;white-space:nowrap}
+.arrows{flex:1;display:flex;justify-content:space-around;min-width:8vmin;color:var(--sun);font-size:clamp(12px,2.2vmin,28px)}
+.arrows.blue{color:var(--blue)}
+.arrows span{animation:flow 1.6s infinite;opacity:.25}
+@keyframes flow{0%,100%{opacity:.25}35%{opacity:1}}
+.off .arrows{color:#c3ccd7}.off .arrows span{animation:none;opacity:.6}
+.off .tile b{color:var(--dim)}
+.totals{display:grid;grid-template-columns:1fr 1fr;gap:2.4vmin}
+.total{padding:2vmin 2.6vmin}
+.total span{color:var(--dim);font-size:clamp(15px,2.6vmin,34px)}
+.total b{display:block;font-size:clamp(30px,6vmin,80px);font-weight:600;margin-top:.4vmin;font-variant-numeric:tabular-nums}
+.total small{font-size:.38em;color:var(--dim);font-weight:400;margin-left:.3em}
+footer{display:flex;flex-wrap:wrap;gap:1vmin 4vmin;color:var(--dim);font-size:clamp(13px,2.1vmin,28px);align-items:center}
 .dot{display:inline-block;width:1.4vmin;height:1.4vmin;border-radius:50%;background:var(--dim);margin-right:.8vmin}
-.on .dot{background:var(--ok)} .off .dot{background:var(--bad)}
-.off #fg{stroke:var(--line)} .off .big{color:var(--dim)}
-@media (max-width:800px){main{grid-template-columns:1fr}body{overflow:auto}}
+.on .dot{background:var(--ok)} .st-off .dot{background:var(--bad)}
+@media (max-width:900px){body{overflow:auto}.flow{flex-wrap:wrap;justify-content:center;padding-top:22vmin}.arrows{display:none}.totals{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header><h1 id="title"></h1><div id="clock"></div></header>
 <div id="banner"></div>
-<main id="app">
-  <section class="gauge">
-    <svg viewBox="0 0 340 190" role="img" aria-label="Power output">
-      <path class="arc" d="M 20 170 A 150 150 0 0 1 320 170" stroke="#243649" pathLength="100"/>
-      <path class="arc" id="fg" d="M 20 170 A 150 150 0 0 1 320 170" pathLength="100" stroke-dasharray="0 100"/>
-    </svg>
-    <div class="big" id="power">–</div>
-    <div class="unit" id="powerLabel"></div>
-  </section>
-  <section class="stats" id="stats"></section>
+<main class="flow" id="app">
+  <section class="card mppt" id="mppt"></section>
+  <div class="card tile" id="pvTile">
+    <svg viewBox="0 0 48 48"><circle cx="34" cy="12" r="5"/><path d="M34 2v3M34 19v3M24 12h3M41 12h3M27 5l2 2M41 5l-2 2"/><path d="M6 40l5-18h24l5 18z M9 33h30M20 22l-2 18M28 22l1 18"/></svg>
+    <b id="pv">–</b><small>W</small>
+  </div>
+  <div class="arrows" id="a1"></div>
+  <div class="mid">
+    <section class="card ac" id="ac"></section>
+    <div class="card tile" id="invTile">
+      <svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="28" rx="3"/><path d="M14 26q4-8 8 0t8 0"/><path d="M16 42h16"/></svg>
+      <b id="ac_p">–</b><small>W</small>
+    </div>
+  </div>
+  <div class="arrows blue" id="a2"></div>
+  <div class="card tile" id="stTile"></div>
 </main>
+<section class="totals">
+  <div class="card total"><span id="lToday"></span><b id="today">–</b></div>
+  <div class="card total"><span id="lTotal"></span><b id="total">–</b></div>
+</section>
 <footer id="foot"></footer>
 <script>
 // ---- Settings: edit these ----
@@ -55,20 +76,19 @@ const CONFIG = {
   title: "Solar production",
   lang: "en",              // "en" or "it"
   timeZone: "Europe/Rome",
-  ratedPowerW: 800,        // full scale of the gauge
   refreshSeconds: 60,      // how often the page re-reads data.json
   staleMinutes: 30         // data older than this is shown as offline
 };
 // ------------------------------
 const T = {
-  en:{power:"Power now",today:"Today",total:"Total",p1:"Panel 1",p2:"Panel 2",grid:"Grid",temp:"Temperature",
+  en:{today:"Daily produced",total:"Total produced",ac:"AC",status:"Status",grid:"Grid",temp:"Temperature",
       updated:"Last update",offline:"Offline. No data since",ago:"ago",feed:"Data feed paused since",nodata:"No data available",
-      days:"days",hours:"h",min:"min",
-      status:{100:"Waiting",101:"Checking",102:"Producing",103:"Fault",104:"Permanent fault",105:"Updating",109:"Idle",110:"Standby"}},
-  it:{power:"Potenza ora",today:"Oggi",total:"Totale",p1:"Pannello 1",p2:"Pannello 2",grid:"Rete",temp:"Temperatura",
+      days:"days",hours:"h",min:"min",off:"Offline",
+      st:{100:"Waiting",101:"Checking",102:"Producing",103:"Fault",104:"Permanent fault",105:"Updating",109:"Idle",110:"Standby"}},
+  it:{today:"Produzione di oggi",total:"Produzione totale",ac:"AC",status:"Stato",grid:"Rete",temp:"Temperatura",
       updated:"Ultimo aggiornamento",offline:"Offline. Nessun dato dal",ago:"fa",feed:"Aggiornamento dati sospeso dal",nodata:"Dati non disponibili",
-      days:"giorni",hours:"h",min:"min",
-      status:{100:"In attesa",101:"Controllo",102:"In produzione",103:"Guasto",104:"Guasto permanente",105:"Aggiornamento",109:"Inattivo",110:"Standby"}}
+      days:"giorni",hours:"h",min:"min",off:"Offline",
+      st:{100:"In attesa",101:"Controllo",102:"In produzione",103:"Guasto",104:"Guasto permanente",105:"Aggiornamento",109:"Inattivo",110:"Standby"}}
 }[CONFIG.lang];
 const $ = id => document.getElementById(id);
 const fmt = (v, d=0) => v == null ? "–" : Number(v).toLocaleString(CONFIG.lang, {minimumFractionDigits:d, maximumFractionDigits:d});
@@ -76,6 +96,8 @@ const when = d => new Intl.DateTimeFormat(CONFIG.lang, {timeZone:CONFIG.timeZone
 function age(ms){const m=Math.round(ms/60000); if(m<60) return m+" "+T.min; const h=Math.floor(m/60); if(h<48) return h+" "+T.hours+" "+(m%60)+" "+T.min; return Math.floor(h/24)+" "+T.days;}
 let state = null;
 document.title = CONFIG.title; $("title").textContent = CONFIG.title; document.documentElement.lang = CONFIG.lang;
+$("lToday").textContent = T.today; $("lTotal").textContent = T.total;
+["a1","a2"].forEach(id=>{ $(id).innerHTML = [0,1,2,3,4,5].map(i=>`<span style="animation-delay:${i*0.2}s">▶</span>`).join(""); });
 
 function tick(){
   $("clock").textContent = new Intl.DateTimeFormat(CONFIG.lang,{timeZone:CONFIG.timeZone,weekday:"long",hour:"2-digit",minute:"2-digit"}).format(new Date());
@@ -84,31 +106,26 @@ function tick(){
 function render(){
   const app = $("app"), banner = $("banner");
   const r = state && state.result;
-  if(!r){ app.className="off"; banner.style.display="block"; banner.textContent=T.nodata; return; }
+  if(!r){ document.body.className="off"; banner.style.display="block"; banner.textContent=T.nodata; return; }
   const t = Date.parse(r.utcDateTime) || Date.parse((r.uploadTime||"").replace(" ","T")+"Z");
   const old = Date.now() - t;
   const online = old < CONFIG.staleMinutes*60000;
   const feedOld = state.fetchedAt && Date.now() - Date.parse(state.fetchedAt) > 90*60000;
-  app.className = online ? "on" : "off";
-  document.body.className = app.className;
+  document.body.className = online ? "on" : "off";
   banner.style.display = (!online || feedOld) ? "block" : "none";
   banner.textContent = !online ? `${T.offline} ${when(new Date(t))} (${age(old)} ${T.ago})` : `${T.feed} ${when(new Date(state.fetchedAt))}`;
-  const p = online ? (r.acpower ?? 0) : 0;
-  $("power").textContent = online ? fmt(p) : "0";
-  $("powerLabel").textContent = "W  ·  " + T.power;
-  $("fg").setAttribute("stroke-dasharray", Math.min(100, p/CONFIG.ratedPowerW*100) + " 100");
-  const row = (l,v,u,d) => `<div class="row"><span>${l}</span><b>${v}<small>${u}</small></b></div>`;
-  $("stats").innerHTML =
-    row(T.today, fmt(r.yieldtoday,1), "kWh") +
-    row(T.total, fmt(r.yieldtotal,1), "kWh") +
-    row(T.p1, online ? fmt(r.powerdc1) : "0", "W") +
-    row(T.p2, online ? fmt(r.powerdc2) : "0", "W");
-  const st = T.status[r.inverterStatus] || "";
-  $("foot").innerHTML =
-    `<span class="${online?"on":"off"}"><span class="dot"></span>${online ? st : "Offline"}</span>` +
-    `<span>${T.grid} ${fmt(r.vac1,0)} V, ${fmt(r.fac1,1)} Hz</span>` +
-    `<span>${T.temp} ${fmt(r.temperature,0)} °C</span>` +
-    `<span>${T.updated} ${when(new Date(t))}</span>`;
+  const v = x => online ? x : 0;
+  const mpptRow = n => `<div class="line"><span>MPPT${n}</span><span>${fmt(v(r["vdc"+n]),1)} V</span><span>${fmt(v(r["idc"+n]),1)} A</span><span>${fmt(v(r["powerdc"+n]))} W</span></div>`;
+  $("mppt").innerHTML = `<h2>MPPT</h2>${mpptRow(1)}${mpptRow(2)}`;
+  document.querySelectorAll(".mppt .line").forEach(l=>l.style.gridTemplateColumns="auto auto auto auto");
+  $("pv").textContent = fmt(v((r.powerdc1||0)+(r.powerdc2||0)));
+  $("ac").innerHTML = `<h2>${T.ac}</h2><div class="line" style="grid-template-columns:auto auto auto"><span>L</span><span>${fmt(v(r.vac1),1)} V</span><span>${fmt(v(r.iac1),1)} A</span></div>`;
+  $("ac_p").textContent = fmt(v(r.acpower));
+  const st = online ? (T.st[r.inverterStatus]||"") : T.off;
+  $("stTile").innerHTML = `<small>${T.status}</small><div class="txt">${st}</div><small style="margin-top:1.4vmin">${fmt(r.temperature,0)} °C &nbsp; ${fmt(r.fac1,1)} Hz</small>`;
+  $("today").innerHTML = `${fmt(r.yieldtoday,2)}<small>kWh</small>`;
+  $("total").innerHTML = `${fmt(r.yieldtotal,2)}<small>kWh</small>`;
+  $("foot").innerHTML = `<span class="${online?"on":"st-off"}"><span class="dot"></span>${st}</span><span>${T.updated} ${when(new Date(t))}</span>`;
 }
 async function load(){
   try{
